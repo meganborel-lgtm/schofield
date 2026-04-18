@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Schofield, WI - Date, Time & Weather</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #e0e0e0; /* Light grey */
+      font-family: Arial, sans-serif;
+    }
+    .header-info {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 16px 32px 16px 16px;
+      background: #f5f5f5;
+      color: #222;
+      border-bottom-right-radius: 12px;
+      min-width: 280px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .date, .time, .weather {
+      margin: 0 0 8px 0;
+      font-size: 1.1em;
+    }
+    .weather { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="header-info">
+    <div class="date" id="date"></div>
+    <div class="time" id="time"></div>
+    <div class="weather" id="weather">Loading weather...</div>
+  </div>
+  <script>
+    // Update Date and Time
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('date').textContent =
+        now.toLocaleDateString('en-US', { weekday: 'long', year:'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('time').textContent =
+        now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // Fetch Weather for Schofield, WI (use OpenWeatherMap: https://openweathermap.org/current)
+    // You'll need an API key from https://openweathermap.org/appid
+    const apiKey = '50c06411331f7a7755135eb1b25ce496'; // <-- Replace this!
+    const lat = 44.9119; // Schofield, WI latitude
+    const lon = -89.6062; // Schofield, WI longitude
+
+    function updateWeather() {
+      fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=imperial`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.main && typeof data.main.temp !== "undefined") {
+            document.getElementById('weather').textContent =
+              `Weather: ${Math.round(data.main.temp)}°F`;
+          } else {
+            document.getElementById('weather').textContent = 'Weather: N/A';
+          }
+        })
+        .catch(() => {
+          document.getElementById('weather').textContent = 'Weather: Error';
+        });
+    }
+    updateWeather();
+    // Optionally refresh weather every 15 minutes
+    setInterval(updateWeather, 15 * 60 * 1000);
+  </script>
+</body>
+</html>
